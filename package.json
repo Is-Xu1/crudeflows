@@ -1,0 +1,13 @@
+{
+  "name": "monitoring-the-situation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimalist 3D globe news visualizer — Monitoring the Situation",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck"
+  }
+}

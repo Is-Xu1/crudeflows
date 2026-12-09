@@ -1,0 +1,65 @@
+name: Refresh Snapshots & Deploy to Netlify
+
+on:
+  schedule:
+    # Refresh news, weather, FIRMS every 30 min; Maritime AIS automatically refreshes when 2h cache expires
+    - cron: '*/30 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-crudeflowlines
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm --prefix backend ci
+          npm --prefix frontend ci
+
+      - name: Restore backend SQLite & 2h AIS cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            backend/data/news.sqlite*
+            backend/data/maritime-ais-cache-v2.json
+            backend/data/eia-intl-cache-v2.json
+          key: data-cache-${{ github.run_id }}
+          restore-keys: |
+            data-cache-
+
+      - name: Export static JSON snapshots
+        env:
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+          NASA_FIRMS_MAP_KEY: ${{ secrets.NASA_FIRMS_MAP_KEY }}
+          GFW_API_TOKEN: ${{ secrets.GFW_API_TOKEN }}
+        run: npm --prefix backend run export:snapshots
+
+      - name: Build static frontend
+        env:
+          VITE_STATIC_MODE: 'true'
+        run: npm --prefix frontend run build
+
+      - name: Deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: npx --yes netlify-cli deploy --prod --dir=frontend/dist

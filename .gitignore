@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+backend/data/*.sqlite*
+backend/data/*cache*.json
+frontend/public/data/*.json
