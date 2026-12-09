@@ -1,6 +1,9 @@
 [build]
-  command = "npm --prefix frontend run build"
+  command = "npm --prefix frontend ci && npm --prefix frontend run build"
   publish = "frontend/dist"
+  # GitHub Actions exports /data/*.json snapshots and deploys frontend/dist via netlify-cli;
+  # skip Netlify's own git-triggered build so it doesn't overwrite snapshots with an empty /data folder.
+  ignore = "exit 0"
 
 [build.environment]
   VITE_STATIC_MODE = "true"
