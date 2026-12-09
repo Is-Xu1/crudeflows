@@ -11,8 +11,10 @@ import type {
   NewsItem,
   OilGasLayerResponse,
   OilGasMetricMode,
+  ShippingLaneRoute,
   WeatherLayerResponse,
 } from '../types/news';
+import { SHIPPING_LANES } from '../data/shippingLanes';
 import { CATEGORY_COLORS } from '../utils/categoryColors';
 import {
   buildCountryChoroplethData,
@@ -160,6 +162,18 @@ function formatLayerTooltip(
         title: `${signal.hub.name} (${signal.hub.country})`,
         subtitle: signal.hub.role,
       };
+    case 'shipping-lane':
+      return {
+        x,
+        y,
+        badge:
+          signal.lane.cargoKind === 'lng'
+            ? 'LNG SHIPPING CORRIDOR'
+            : 'CRUDE & PRODUCTS CORRIDOR',
+        color: signal.lane.cargoKind === 'lng' ? '#fbbf24' : '#22d3ee',
+        title: signal.lane.name,
+        subtitle: `${signal.lane.dailyVolume} · Click for details`,
+      };
     case 'weather-hub':
       return {
         x,
@@ -262,6 +276,7 @@ export function GlobeCanvas({
     maritimeInstances: MaritimeInstanceEntry[];
     maritimePoints?: THREE.Points;
     maritimeData: MaritimeEventPoint[];
+    maritimeHitMeshes: THREE.Mesh[];
     lastMaritimeScaleDist: number;
     oilGasGroup?: THREE.Group;
     oilGasMarkers: THREE.Group[];
@@ -283,6 +298,7 @@ export function GlobeCanvas({
     firmsData: [],
     maritimeInstances: [],
     maritimeData: [],
+    maritimeHitMeshes: [],
     lastMaritimeScaleDist: -1,
     oilGasMarkers: [],
     oilGasHitMeshes: [],
@@ -613,6 +629,7 @@ export function GlobeCanvas({
           return pv;
         }
       }
+
       return null;
     };
 
@@ -688,6 +705,20 @@ export function GlobeCanvas({
               return { kind: 'maritime', event };
             }
           }
+        }
+      }
+
+      if (sceneRefs.current.maritimeHitMeshes.length > 0) {
+        const laneHits = raycaster.intersectObjects(
+          sceneRefs.current.maritimeHitMeshes,
+          false,
+        );
+        for (const hit of laneHits) {
+          const sig = hit.object.userData.layerSignal as
+            | LayerSignalDetail
+            | undefined;
+          if (!sig) continue;
+          if (hit.point.clone().normalize().dot(camDir) > 0.05) return sig;
         }
       }
 
@@ -1362,41 +1393,35 @@ export function GlobeCanvas({
     sceneRefs.current.firmsData = firmsLayer.hotspots;
   }, [showFirmsLayer, firmsLayer]);
 
-const CRUDE_SHIPPING_LANES: Array<Array<[number, number]>> = [
-  // US Gulf -> NW Europe
-  [[29.0, -94.0], [24.5, -82.0], [32.0, -68.0], [44.0, -40.0], [49.8, -6.0], [51.9, 4.1]],
-  // US Gulf -> East Asia (via Panama / Pacific)
-  [[29.0, -94.0], [21.5, -85.0], [9.2, -79.9], [12.0, -105.0], [22.0, -145.0], [32.0, 170.0], [35.0, 140.0], [35.8, 120.5]],
-  // Persian Gulf -> Singapore -> Qingdao
-  [[26.6, 50.2], [25.2, 56.4], [18.0, 65.0], [6.0, 80.5], [1.26, 103.8], [15.0, 114.0], [35.8, 120.5]],
-  // Persian Gulf -> Suez -> Rotterdam
-  [[26.6, 50.2], [22.0, 60.0], [12.6, 43.3], [29.9, 32.5], [35.5, 18.0], [36.0, -5.6], [44.0, -10.0], [51.9, 4.1]],
-  // Persian Gulf -> Cape of Good Hope -> US Gulf
-  [[26.6, 50.2], [15.0, 56.0], [-10.0, 44.0], [-35.2, 20.0], [-15.0, -10.0], [10.0, -45.0], [25.0, -78.0], [29.0, -94.0]],
-  // West Africa -> Europe
-  [[-6.8, 11.4], [4.0, 5.0], [14.0, -18.5], [36.0, -10.5], [49.8, -5.5], [51.9, 4.1]],
-  // West Africa -> Singapore (via Cape)
-  [[-6.8, 11.4], [-25.0, 10.0], [-35.2, 20.0], [-20.0, 55.0], [-5.0, 88.0], [1.26, 103.8]],
-  // Brazil -> China (via Cape)
-  [[-24.5, -42.8], [-33.0, -15.0], [-35.2, 20.0], [-18.0, 62.0], [1.26, 103.8], [35.8, 120.5]],
-  // Baltic (Primorsk) -> Suez -> India
-  [[60.3, 28.6], [57.5, 10.5], [51.9, 4.1], [36.0, -6.0], [30.8, 32.3], [12.6, 43.3], [18.5, 71.5]],
-];
+function buildShippingLaneHitMesh(lane: ShippingLaneRoute): THREE.Mesh {
+  const pts: THREE.Vector3[] = [];
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const radius = 1.002;
 
-const LNG_SHIPPING_LANES: Array<Array<[number, number]>> = [
-  // US Gulf (Sabine Pass) -> UK / NW Europe
-  [[29.7, -93.9], [24.5, -82.0], [38.0, -58.0], [48.5, -22.0], [51.7, -5.1]],
-  // US Gulf -> Tokyo Bay (via Panama)
-  [[29.7, -93.9], [19.0, -83.0], [9.2, -79.9], [16.0, -120.0], [28.0, -165.0], [35.3, 139.8]],
-  // Qatar (Ras Laffan) -> Europe (via Suez)
-  [[25.9, 51.5], [12.6, 43.3], [29.9, 32.5], [36.0, 14.0], [36.0, -5.6], [51.7, -5.1]],
-  // Qatar (Ras Laffan) -> Tokyo Bay
-  [[25.9, 51.5], [16.0, 66.0], [5.8, 80.5], [1.26, 103.8], [22.0, 122.0], [35.3, 139.8]],
-  // Australia NW Shelf -> Tokyo Bay
-  [[-19.2, 116.5], [-8.0, 122.0], [10.0, 128.0], [35.3, 139.8]],
-  // Australia Gladstone -> Tokyo Bay
-  [[-23.8, 151.3], [-10.0, 154.0], [14.0, 146.0], [35.3, 139.8]],
-];
+  for (let w = 0; w < lane.waypoints.length - 1; w++) {
+    latLonToVector3(lane.waypoints[w][0], lane.waypoints[w][1], 1, a);
+    latLonToVector3(lane.waypoints[w + 1][0], lane.waypoints[w + 1][1], 1, b);
+    const angle = a.angleTo(b);
+    const steps = Math.max(3, Math.ceil((angle * 180) / Math.PI / 6));
+    for (let s = 0; s < steps; s++) {
+      pts.push(a.clone().lerp(b, s / steps).normalize().multiplyScalar(radius));
+    }
+  }
+  const last = lane.waypoints[lane.waypoints.length - 1];
+  pts.push(latLonToVector3(last[0], last[1], radius, new THREE.Vector3()));
+
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const geom = new THREE.TubeGeometry(curve, Math.max(16, pts.length * 2), 0.011, 5, false);
+  const mat = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.layerSignal = { kind: 'shipping-lane', lane } satisfies LayerSignalDetail;
+  return mesh;
+}
 
 function buildDashedShippingLaneSegments(
   routes: Array<Array<[number, number]>>,
@@ -1459,15 +1484,28 @@ function buildDashedShippingLaneSegments(
     sceneRefs.current.maritimeInstances = [];
     sceneRefs.current.maritimePoints = undefined;
     sceneRefs.current.maritimeData = [];
+    sceneRefs.current.maritimeHitMeshes = [];
     sceneRefs.current.lastMaritimeScaleDist = -1;
 
     if (!showMaritimeLayer) {
       return;
     }
 
-    // Subtle oceanic crude & LNG shipping lane corridors across Atlantic, Pacific & Indian Oceans
-    group.add(buildDashedShippingLaneSegments(CRUDE_SHIPPING_LANES, '#22d3ee', 0.24));
-    group.add(buildDashedShippingLaneSegments(LNG_SHIPPING_LANES, '#fbbf24', 0.24));
+    // Subtle oceanic crude & LNG shipping lane corridors + clickable hit meshes
+    const crudeRoutes = SHIPPING_LANES.filter((l) => l.cargoKind === 'crude').map(
+      (l) => l.waypoints,
+    );
+    const lngRoutes = SHIPPING_LANES.filter((l) => l.cargoKind === 'lng').map(
+      (l) => l.waypoints,
+    );
+    group.add(buildDashedShippingLaneSegments(crudeRoutes, '#22d3ee', 0.28));
+    group.add(buildDashedShippingLaneSegments(lngRoutes, '#fbbf24', 0.28));
+
+    for (const lane of SHIPPING_LANES) {
+      const hitMesh = buildShippingLaneHitMesh(lane);
+      group.add(hitMesh);
+      sceneRefs.current.maritimeHitMeshes.push(hitMesh);
+    }
 
     if (!maritimeLayer || maritimeLayer.events.length === 0) {
       return;

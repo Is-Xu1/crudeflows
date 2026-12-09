@@ -345,6 +345,26 @@ function LayerSignalCard({
       linkUrl = 'https://www.eia.gov/';
       linkLabel = 'EIA Portal';
       break;
+    case 'shipping-lane':
+      badge =
+        signal.lane.cargoKind === 'lng'
+          ? 'LNG SHIPPING CORRIDOR'
+          : 'CRUDE & PRODUCTS CORRIDOR';
+      title = signal.lane.name;
+      coords = {
+        lat: signal.lane.waypoints[Math.floor(signal.lane.waypoints.length / 2)][0],
+        lon: signal.lane.waypoints[Math.floor(signal.lane.waypoints.length / 2)][1],
+      };
+      rows = [
+        { label: 'Est. Daily Transit', value: signal.lane.dailyVolume },
+        { label: 'Origin', value: signal.lane.origin },
+        { label: 'Destination', value: signal.lane.destination },
+        { label: 'Chokepoints', value: signal.lane.chokepoints },
+        { label: 'Overview', value: signal.lane.notes },
+      ];
+      linkUrl = 'https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints';
+      linkLabel = 'EIA Chokepoints';
+      break;
     case 'weather-hub':
       badge = 'OPEN-METEO · COMMODITY HUB';
       title = `${signal.hub.name} (${signal.hub.commodityFocus})`;

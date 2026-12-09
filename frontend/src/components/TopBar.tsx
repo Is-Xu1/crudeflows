@@ -151,14 +151,18 @@ export function TopBar({
                 <ul className="space-y-1.5 text-[11px] text-zinc-400">
                   <li>
                     <span className="font-medium text-zinc-200">
-                      Why are few ships shown in the middle of the Atlantic or Pacific?
+                      Why are few ships shown in the middle of the Atlantic/Pacific or Chinese ports?
                     </span>{' '}
                     Free AIS feeds rely on <span className="text-zinc-200">terrestrial shore-based VHF antennas</span>,
                     which only reach ~40–60 nm from coastlines, islands (e.g., Azores,
                     Cape Verde, Hawaii), and navigable rivers (such as Argentina’s
-                    Paraná River). Live open-ocean tracking requires commercial
-                    Satellite AIS, so dashed cyan/amber arcs illustrate primary
-                    trans-oceanic crude &amp; LNG routes instead.
+                    Paraná River). Additionally, mainland China stopped sharing
+                    coastal AIS data with public international aggregators in 2021
+                    (under PIPL), so ports like Qingdao and Ningbo–Zhoushan show
+                    little or no free terrestrial tanker traffic. Live open-ocean
+                    and China-coast tracking requires commercial Satellite AIS;
+                    clickable dashed cyan/amber arcs show major crude &amp; LNG
+                    corridors and estimated daily transit volumes instead.
                   </li>
                   <li>
                     <span className="font-medium text-zinc-200">Update Cadence:</span>{' '}

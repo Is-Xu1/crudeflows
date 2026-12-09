@@ -206,6 +206,18 @@ export interface OilGasLayerResponse {
   hubsAndPorts: EnergyHubPort[];
 }
 
+export interface ShippingLaneRoute {
+  id: string;
+  name: string;
+  cargoKind: 'crude' | 'lng';
+  dailyVolume: string;
+  origin: string;
+  destination: string;
+  chokepoints: string;
+  notes: string;
+  waypoints: Array<[number, number]>;
+}
+
 export type LayerSignalDetail =
   | { kind: 'fire'; hotspot: FirmsHotspot }
   | { kind: 'maritime'; event: MaritimeEventPoint }
@@ -219,4 +231,5 @@ export type LayerSignalDetail =
       stats: CountryEnergyStats | null;
     }
   | { kind: 'basin'; basin: OilGasBasin }
-  | { kind: 'energy-hub'; hub: EnergyHubPort };
+  | { kind: 'energy-hub'; hub: EnergyHubPort }
+  | { kind: 'shipping-lane'; lane: ShippingLaneRoute };
