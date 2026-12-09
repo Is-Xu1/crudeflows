@@ -84,6 +84,17 @@ export const MAJOR_OIL_GAS_BASINS: OilGasBasin[] = [
     notes: 'High-pressure dry gas basin feeding Gulf Coast LNG terminals.',
   },
   {
+    id: 'alaska-north-slope',
+    name: 'Alaska North Slope (Prudhoe Bay / Willow)',
+    country: 'United States',
+    lat: 70.26,
+    lon: -148.55,
+    radiusDeg: 2.2,
+    primaryType: 'oil',
+    oilProductionMbpd: 0.45,
+    notes: 'Arctic Alaska crude province (Prudhoe Bay, Kuparuk, Alpine) feeding the Trans-Alaska Pipeline (TAPS) to Valdez.',
+  },
+  {
     id: 'alberta-oilsands',
     name: 'Alberta Oil Sands (Athabasca)',
     country: 'Canada',
@@ -615,4 +626,5 @@ export const MAJOR_ENERGY_HUBS_PORTS: EnergyHubPort[] = [
   { id: 'salvador-aratu', name: 'Salvador / Aratu (Bahia)', country: 'BR', lat: -12.96, lon: -38.51, kind: 'port', role: 'Northeast Brazil Refining & Petrochemical Hub', liquidsThroughput: '~0.3–0.4 mb/d crude, products & chemicals', vesselsPerDay: '~8–12 tankers/day', background: 'Serves Bahia’s Mataripe refinery and Camaçari petrochemical complex.' },
   { id: 'sriracha-laemchabang', name: 'Sriracha / Laem Chabang / Bangkok', country: 'TH', lat: 13.10, lon: 100.88, kind: 'port', role: 'Gulf of Thailand Refining & Map Ta Phut Hub', liquidsThroughput: '~0.8–1.0 mb/d crude & petrochemicals', vesselsPerDay: '~10–15 tankers/day', background: 'Core Thai Oil, Esso Sriracha, and Map Ta Phut refining/LNG import corridor.' },
   { id: 'puget-sound', name: 'Puget Sound / Anacortes', country: 'US', lat: 48.45, lon: -122.65, kind: 'port', role: 'Pacific Northwest Refining & Trans Mountain Hub', liquidsThroughput: '~0.6–0.8 mb/d crude & refined fuels', vesselsPerDay: '~8–12 tankers/day', background: 'Receives Alaskan/Canadian crude for Washington refineries and Vancouver Trans Mountain exports.' },
+  { id: 'valdez-taps', name: 'Port of Valdez (TAPS Terminus)', country: 'US', lat: 61.13, lon: -146.35, kind: 'port', role: 'Trans-Alaska Pipeline Crude Export Terminal', liquidsThroughput: '~0.45 mb/d Alaska North Slope crude', vesselsPerDay: '~1–2 Jones Act tankers/day', background: 'Ice-free Prince William Sound terminal loading ANS crude bound for West Coast refineries.' },
 ];
