@@ -41,7 +41,7 @@ export function TopBar({
   const [infoOpen, setInfoOpen] = useState(false);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-wrap items-start justify-between gap-3 p-4">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex flex-wrap items-start justify-between gap-3 p-4">
       {/* Brand + live 7-day indicator + expandable Data Sources & Caveats */}
       <div className="pointer-events-auto relative">
         <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#181b1f]/85 px-3.5 py-2 shadow-lg backdrop-blur-md">
@@ -97,7 +97,7 @@ export function TopBar({
         </div>
 
         {infoOpen && (
-          <div className="absolute top-full left-0 z-40 mt-2 max-h-[72vh] w-[390px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-white/10 bg-[#181b1f]/95 p-4 text-xs text-zinc-300 shadow-2xl backdrop-blur-md">
+          <div className="absolute top-full left-0 z-50 mt-2 max-h-[calc(100vh-295px)] min-h-[160px] w-[390px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-white/10 bg-[#181b1f]/95 p-4 text-xs text-zinc-300 shadow-2xl backdrop-blur-md">
             <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2">
               <span className="font-mono-tech text-[11px] font-semibold tracking-wider text-zinc-100 uppercase">
                 Data Sources &amp; Caveats
