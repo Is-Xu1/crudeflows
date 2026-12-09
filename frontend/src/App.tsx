@@ -79,6 +79,7 @@ export function App() {
   const [maritimeStatus, setMaritimeStatus] =
     useState<MaritimeStatusResponse | null>(null);
   const [showMaritimeOverlay, setShowMaritimeOverlay] = useState(false);
+  const [showIntroSplash, setShowIntroSplash] = useState(true);
   const [showOilGasLayer, setShowOilGasLayer] = useState(true);
   const [oilGasLayer, setOilGasLayer] = useState<OilGasLayerResponse | null>(
     null,
@@ -166,6 +167,11 @@ export function App() {
       cancelled = true;
     };
   }, [showFirmsLayer, firmsLayer]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setShowIntroSplash(false), 2000);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // Lazy-load Open Waters AIS maritime layer across all global ocean tiles (1h cache + progressive updates)
   useEffect(() => {
@@ -542,8 +548,19 @@ export function App() {
       </div>
 
       <MaritimeLoadingOverlay
-        status={maritimeStatus}
-        visible={showMaritimeOverlay}
+        status={
+          maritimeStatus ?? {
+            loading: true,
+            completedBoxes: maritimeLayer ? 473 : 0,
+            totalBoxes: 473,
+            currentCorridor: 'Initializing crudeflowlines.com…',
+            shipsLoaded: maritimeLayer?.events.length ?? 0,
+            rateLimited: false,
+            errorMessage: null,
+            fetchedAt: maritimeLayer?.fetchedAt ?? null,
+          }
+        }
+        visible={showIntroSplash || showMaritimeOverlay}
         onDismissError={() => setShowMaritimeOverlay(false)}
       />
 

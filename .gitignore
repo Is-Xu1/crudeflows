@@ -7,4 +7,8 @@ dist/
 !**/.env.example
 backend/data/*.sqlite*
 backend/data/*cache*.json
-frontend/public/data/*.json
+frontend/public/data/news.json
+frontend/public/data/weather.json
+frontend/public/data/firms.json
+frontend/public/data/maritime.json
+frontend/public/data/oil-gas.json
