@@ -155,6 +155,7 @@ interface MaritimeLoadState {
 }
 
 const MARITIME_CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+const MARITIME_VESSEL_RETENTION_MS = 48 * 60 * 60 * 1000; // Keep historical in-transit sightings up to 48h
 const MARITIME_CHUNK_COUNT = 8;
 
 function chunkBoxes<T>(items: T[], chunkCount: number): T[][] {
@@ -485,10 +486,12 @@ export async function registerCommoditiesRoutes(
           }
         }
 
-        // Replace stale vessels from this chunk with freshly scanned vessels
-        if (!maritimeState.rateLimited && chunkEvents.length > 0) {
+        // Retain historical in-transit vessels up to 48h while updating freshly scanned ones
+        if (!maritimeState.rateLimited) {
+          const cutoff = Date.now() - MARITIME_VESSEL_RETENTION_MS;
           for (const [mmsiNum, existing] of byMmsi.entries()) {
-            if (existing.chunkIndex === chunkIdx) {
+            const seenMs = existing.start ? Date.parse(existing.start) : NaN;
+            if (Number.isFinite(seenMs) && seenMs < cutoff) {
               byMmsi.delete(mmsiNum);
             }
           }
@@ -514,6 +517,135 @@ export async function registerCommoditiesRoutes(
         if (chunkIdx + 1 < worldChunks.length && !maritimeState.rateLimited) {
           maritimeState.currentCorridor = `Staggering next chunk (${chunkIdx + 2}/${worldChunks.length})…`;
           await new Promise((r) => setTimeout(r, interChunkStaggerMs));
+        }
+      }
+
+      // Optional 35s AISStream.io WebSocket burst to capture supplementary satellite/open-ocean tankers
+      if (config.aisstreamApiKey && typeof WebSocket !== 'undefined') {
+        try {
+          maritimeState.currentCorridor = 'Sampling AISStream.io satellite/ocean passes (35s)…';
+          await new Promise<void>((resolve) => {
+            const ws = new WebSocket('wss://stream.aisstream.io/v0/stream');
+            const staticMeta = new Map<
+              number,
+              { type: number; name: string; destination: string }
+            >();
+            const timer = setTimeout(() => {
+              try {
+                ws.close();
+              } catch {
+                // ignore
+              }
+              resolve();
+            }, 35000);
+
+            ws.onopen = () => {
+              ws.send(
+                JSON.stringify({
+                  APIKey: config.aisstreamApiKey,
+                  BoundingBoxes: [[[-60, -180], [80, 180]]],
+                  FilterMessageTypes: ['PositionReport', 'ShipStaticData'],
+                }),
+              );
+            };
+
+            ws.onmessage = (evt) => {
+              try {
+                const msg = JSON.parse(String(evt.data)) as {
+                  MessageType?: string;
+                  MetaData?: {
+                    MMSI?: number;
+                    ShipName?: string;
+                    latitude?: number;
+                    longitude?: number;
+                    time_utc?: string;
+                  };
+                  Message?: {
+                    ShipStaticData?: {
+                      Type?: number;
+                      Name?: string;
+                      Destination?: string;
+                    };
+                    PositionReport?: {
+                      Cog?: number;
+                      TrueHeading?: number;
+                      Sog?: number;
+                    };
+                  };
+                };
+                const mmsi = msg.MetaData?.MMSI;
+                if (!mmsi) return;
+
+                if (msg.MessageType === 'ShipStaticData') {
+                  const sd = msg.Message?.ShipStaticData;
+                  if (sd && typeof sd.Type === 'number') {
+                    staticMeta.set(mmsi, {
+                      type: sd.Type,
+                      name: (sd.Name ?? msg.MetaData?.ShipName ?? '').trim(),
+                      destination: (sd.Destination ?? '').trim(),
+                    });
+                  }
+                  return;
+                }
+
+                if (msg.MessageType === 'PositionReport') {
+                  const meta = staticMeta.get(mmsi);
+                  const existing = byMmsi.get(mmsi);
+                  const isTanker =
+                    (meta && meta.type >= 80 && meta.type <= 89) || Boolean(existing);
+                  if (!isTanker) return;
+
+                  const lat = msg.MetaData?.latitude;
+                  const lon = msg.MetaData?.longitude;
+                  if (typeof lat !== 'number' || typeof lon !== 'number') return;
+
+                  const pr = msg.Message?.PositionReport;
+                  const name =
+                    meta?.name ||
+                    msg.MetaData?.ShipName?.trim() ||
+                    existing?.vesselName ||
+                    `MMSI ${mmsi}`;
+                  const isLng =
+                    meta?.type === 84 ||
+                    existing?.cargoClass === 'lng-tanker' ||
+                    /\b(lng|lpg|gas)\b|gaslog/i.test(name);
+                  const rawHeading = pr?.TrueHeading;
+                  const cog = pr?.Cog;
+                  const heading =
+                    typeof rawHeading === 'number' && rawHeading >= 0 && rawHeading < 360
+                      ? rawHeading
+                      : typeof cog === 'number' && cog >= 0 && cog < 360
+                        ? cog
+                        : existing?.heading ?? null;
+
+                  byMmsi.set(mmsi, {
+                    id: `ais-${mmsi}`,
+                    source: 'AIS',
+                    type: isLng ? 'LNG / Gas Tanker' : 'Oil / Product Tanker',
+                    cargoClass: isLng ? 'lng-tanker' : 'oil-tanker',
+                    lat,
+                    lon,
+                    heading,
+                    sog: typeof pr?.Sog === 'number' ? pr.Sog : existing?.sog ?? null,
+                    destination: meta?.destination || existing?.destination || '',
+                    start: msg.MetaData?.time_utc ?? new Date().toISOString(),
+                    vesselName: name,
+                    flag: existing?.flag ?? '',
+                    chunkIndex: existing?.chunkIndex,
+                  });
+                }
+              } catch {
+                // ignore malformed frame
+              }
+            };
+
+            ws.onerror = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+          });
+        } catch {
+          // Ignore AISStream errors cleanly
         }
       }
 

@@ -46,4 +46,6 @@ export const config = {
   nasaFirmsMapKey: readEnvFallback('NASA_FIRMS_MAP_KEY'),
   /** Free Global Fishing Watch API token for maritime vessel layers */
   gfwApiToken: readEnvFallback('GFW_API_TOKEN'),
+  /** Optional free AISStream.io WebSocket API key for supplementary tanker passes */
+  aisstreamApiKey: readEnvFallback('AISSTREAM_API_KEY'),
 } as const;

@@ -51,6 +51,7 @@ jobs:
           DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
           NASA_FIRMS_MAP_KEY: ${{ secrets.NASA_FIRMS_MAP_KEY }}
           GFW_API_TOKEN: ${{ secrets.GFW_API_TOKEN }}
+          AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
         run: npm --prefix backend run export:snapshots
 
       - name: Build static frontend
