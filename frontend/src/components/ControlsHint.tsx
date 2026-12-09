@@ -10,7 +10,10 @@ import {
   X,
 } from 'lucide-react';
 import type { OilGasMetricMode } from '../types/news';
-import { CHOROPLETH_RAMP_STOPS } from '../utils/countryChoropleth';
+import {
+  CHOROPLETH_RAMP_STOPS,
+  DISCREPANCY_RAMP_STOPS,
+} from '../utils/countryChoropleth';
 import type { BorderLod, InteractionMode } from './GlobeCanvas';
 
 interface ControlsHintProps {
@@ -86,23 +89,50 @@ export function ControlsHint({
               >
                 Consumption
               </button>
+              <button
+                type="button"
+                onClick={() => onOilGasMetricModeChange('discrepancy')}
+                className={`rounded px-2 py-0.5 text-[10px] font-medium transition ${
+                  oilGasMetricMode === 'discrepancy'
+                    ? 'bg-cyan-500/25 text-cyan-300'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                Discrepancy
+              </button>
             </div>
           </div>
 
           <div className="flex flex-col gap-1">
             <div
-              className="h-2 w-56 rounded-full border border-white/10"
+              className="h-2 w-64 rounded-full border border-white/10"
               style={{
-                background: `linear-gradient(to right, ${CHOROPLETH_RAMP_STOPS.join(', ')})`,
+                background: `linear-gradient(to right, ${(oilGasMetricMode === 'discrepancy' ? DISCREPANCY_RAMP_STOPS : CHOROPLETH_RAMP_STOPS).join(', ')})`,
               }}
             />
-            <div className="flex justify-between font-mono-tech text-[9px] text-zinc-500">
-              <span>0</span>
-              <span>0.4</span>
-              <span>1.8</span>
-              <span>6.5</span>
-              <span>18+ mb/d</span>
-            </div>
+            {oilGasMetricMode === 'discrepancy' ? (
+              <>
+                <div className="flex justify-between font-mono-tech text-[9px] text-zinc-500">
+                  <span className="text-sky-400">-10+</span>
+                  <span>-1.5</span>
+                  <span>0</span>
+                  <span>+1.5</span>
+                  <span className="text-amber-400">+10+ mb/d</span>
+                </div>
+                <div className="flex justify-between font-mono-tech text-[8.5px] text-zinc-500">
+                  <span className="text-sky-400/80">Net Importer</span>
+                  <span className="text-amber-400/80">Net Exporter</span>
+                </div>
+              </>
+            ) : (
+              <div className="flex justify-between font-mono-tech text-[9px] text-zinc-500">
+                <span>0</span>
+                <span>0.4</span>
+                <span>1.8</span>
+                <span>6.5</span>
+                <span>18+ mb/d</span>
+              </div>
+            )}
           </div>
         </div>
       )}

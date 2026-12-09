@@ -170,7 +170,7 @@ export interface CountryEnergyStats {
   gasConsumptionBcf: number | null;
 }
 
-export type OilGasMetricMode = 'production' | 'consumption';
+export type OilGasMetricMode = 'production' | 'consumption' | 'discrepancy';
 
 export interface OilGasBasin {
   id: string;

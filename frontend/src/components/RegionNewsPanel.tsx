@@ -287,9 +287,20 @@ function LayerSignalCard({
         v !== null && v !== undefined
           ? `${v.toLocaleString()} BCF/yr`
           : 'No data';
+      const prod = s?.totalLiquidsProductionTbpd ?? s?.oilProductionTbpd;
+      const cons = s?.oilConsumptionTbpd;
+      const diff =
+        prod !== null && prod !== undefined && cons !== null && cons !== undefined
+          ? prod - cons
+          : null;
+      const diffLabel =
+        diff === null
+          ? 'No data'
+          : `${diff >= 0 ? '+' : ''}${(diff / 1000).toFixed(2)} mb/d (${diff >= 0 ? 'Surplus' : 'Net Import'})`;
       rows = [
         { label: 'Total Liquids Prod.', value: fmtTbpd(s?.totalLiquidsProductionTbpd) },
         { label: 'Total Liquids Cons.', value: fmtTbpd(s?.oilConsumptionTbpd) },
+        { label: 'Liquids Discrepancy', value: diffLabel },
         { label: 'Crude Oil Prod.', value: fmtTbpd(s?.oilProductionTbpd) },
         { label: 'Dry Gas Production', value: fmtBcf(s?.gasProductionBcf) },
         { label: 'Dry Gas Consumption', value: fmtBcf(s?.gasConsumptionBcf) },

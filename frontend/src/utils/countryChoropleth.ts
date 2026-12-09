@@ -26,7 +26,18 @@ export const CHOROPLETH_RAMP_STOPS = [
   '#f59e0b', // 18+ mb/d
 ] as const;
 
+export const DISCREPANCY_RAMP_STOPS = [
+  '#38bdf8', // -10+ mb/d (net importer)
+  '#0369a1', // ~-1.5 mb/d
+  '#1d2127', // 0 (balanced)
+  '#9a6019', // ~+1.5 mb/d
+  '#f59e0b', // +10+ mb/d (net exporter)
+] as const;
+
 const RAMP_COLORS = CHOROPLETH_RAMP_STOPS.map((hex) => new THREE.Color(hex));
+const DISCREPANCY_COLORS = DISCREPANCY_RAMP_STOPS.map(
+  (hex) => new THREE.Color(hex),
+);
 const MAX_EDGE_DEG = 2.0;
 
 function sampleRampColor(tbpd: number | null, out: THREE.Color): THREE.Color {
@@ -42,6 +53,36 @@ function sampleRampColor(tbpd: number | null, out: THREE.Color): THREE.Color {
   const idx = Math.min(RAMP_COLORS.length - 2, Math.floor(scaled));
   const frac = scaled - idx;
   return out.copy(RAMP_COLORS[idx]).lerp(RAMP_COLORS[idx + 1], frac);
+}
+
+function sampleDiscrepancyColor(
+  diffTbpd: number | null,
+  out: THREE.Color,
+): THREE.Color {
+  if (diffTbpd === null || !Number.isFinite(diffTbpd)) {
+    return out.copy(DISCREPANCY_COLORS[2]);
+  }
+  const mag = THREE.MathUtils.clamp(
+    Math.log10(1 + Math.abs(diffTbpd) / 250) / Math.log10(1 + 10000 / 250),
+    0,
+    1,
+  );
+  if (diffTbpd >= 0) {
+    // 0 -> index 2 (#1d2127), +1 -> index 4 (#f59e0b)
+    const scaled = mag * 2;
+    const idx = Math.min(1, Math.floor(scaled));
+    const frac = scaled - idx;
+    return out
+      .copy(DISCREPANCY_COLORS[2 + idx])
+      .lerp(DISCREPANCY_COLORS[3 + idx], frac);
+  }
+  // 0 -> index 2 (#1d2127), -1 -> index 0 (#38bdf8)
+  const scaled = mag * 2;
+  const idx = Math.min(1, Math.floor(scaled));
+  const frac = scaled - idx;
+  return out
+    .copy(DISCREPANCY_COLORS[2 - idx])
+    .lerp(DISCREPANCY_COLORS[1 - idx], frac);
 }
 
 function subdivideAndEmitTriangle(
@@ -251,13 +292,21 @@ export function updateCountryChoroplethColors(
       { id: range.id, name: range.name },
       countriesMap,
     );
-    const val = stats
-      ? mode === 'production'
-        ? (stats.totalLiquidsProductionTbpd ?? stats.oilProductionTbpd)
-        : stats.oilConsumptionTbpd
-      : null;
-
-    sampleRampColor(val, tmpColor);
+    if (mode === 'discrepancy') {
+      const prod =
+        stats?.totalLiquidsProductionTbpd ?? stats?.oilProductionTbpd ?? null;
+      const cons = stats?.oilConsumptionTbpd ?? null;
+      const diff =
+        prod !== null && cons !== null ? prod - cons : null;
+      sampleDiscrepancyColor(diff, tmpColor);
+    } else {
+      const val = stats
+        ? mode === 'production'
+          ? (stats.totalLiquidsProductionTbpd ?? stats.oilProductionTbpd)
+          : stats.oilConsumptionTbpd
+        : null;
+      sampleRampColor(val, tmpColor);
+    }
 
     const end = range.startVertex + range.vertexCount;
     for (let v = range.startVertex; v < end; v += 1) {
