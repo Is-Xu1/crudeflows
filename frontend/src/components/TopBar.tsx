@@ -1,4 +1,5 @@
-import { RefreshCw, Search, X } from 'lucide-react';
+import { Info, RefreshCw, Search, X } from 'lucide-react';
+import { useState } from 'react';
 import type { NewsCategory } from '../types/news';
 import { CATEGORY_COLORS } from '../utils/categoryColors';
 
@@ -37,45 +38,145 @@ export function TopBar({
   isRefreshing,
   onRefresh,
 }: TopBarProps) {
+  const [infoOpen, setInfoOpen] = useState(false);
+
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-3 p-4">
-      {/* Brand + live 7-day indicator */}
-      <div className="pointer-events-auto flex items-center gap-3 rounded-lg border border-white/10 bg-[#181b1f]/85 px-3.5 py-2 shadow-lg backdrop-blur-md">
-        <span className="h-2 w-2 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.75)]" />
-        <h1 className="text-xs font-semibold tracking-[0.12em] text-zinc-100">
-          crudeflowlines.com
-        </h1>
-        <span className="h-3.5 w-px bg-white/10" />
-        <span className="font-mono-tech text-[11px] text-zinc-400">
-          7D · {totalPings} {totalPings === 1 ? 'PING' : 'PINGS'}
-        </span>
-        {dataMode === 'live-rss-gdelt' ? (
-          <span
-            title="Live RSS feeds + GDELT DOC 2.0 geolocated offline via GeoNames"
-            className="rounded border border-blue-400/25 bg-blue-500/10 px-1.5 py-0.5 font-mono-tech text-[10px] text-blue-300"
-          >
-            LIVE
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-wrap items-start justify-between gap-3 p-4">
+      {/* Brand + live 7-day indicator + expandable Data Sources & Caveats */}
+      <div className="pointer-events-auto relative">
+        <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#181b1f]/85 px-3.5 py-2 shadow-lg backdrop-blur-md">
+          <span className="h-2 w-2 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.75)]" />
+          <h1 className="text-xs font-semibold tracking-[0.12em] text-zinc-100">
+            crudeflowlines.com
+          </h1>
+          <span className="h-3.5 w-px bg-white/10" />
+          <span className="font-mono-tech text-[11px] text-zinc-400">
+            7D · {totalPings} {totalPings === 1 ? 'PING' : 'PINGS'}
           </span>
-        ) : dataMode === 'sample-seeded' ? (
-          <span
-            title="Displaying seeded sample feed"
-            className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono-tech text-[10px] text-zinc-400"
+          {dataMode === 'live-rss-gdelt' ? (
+            <span
+              title="Live RSS feeds + GDELT DOC 2.0 geolocated offline via GeoNames"
+              className="rounded border border-blue-400/25 bg-blue-500/10 px-1.5 py-0.5 font-mono-tech text-[10px] text-blue-300"
+            >
+              LIVE
+            </span>
+          ) : dataMode === 'sample-seeded' ? (
+            <span
+              title="Displaying seeded sample feed"
+              className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono-tech text-[10px] text-zinc-400"
+            >
+              SEEDED
+            </span>
+          ) : null}
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            title="Refresh RSS & GDELT feeds"
+            aria-label="Refresh feeds"
+            className="rounded p-1 text-zinc-400 transition hover:bg-white/10 hover:text-zinc-100 disabled:opacity-50"
           >
-            SEEDED
-          </span>
-        ) : null}
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isRefreshing}
-          title="Refresh RSS & GDELT feeds"
-          aria-label="Refresh feeds"
-          className="rounded p-1 text-zinc-400 transition hover:bg-white/10 hover:text-zinc-100 disabled:opacity-50"
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-blue-400' : ''}`}
-          />
-        </button>
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-blue-400' : ''}`}
+            />
+          </button>
+          <button
+            type="button"
+            onClick={() => setInfoOpen((v) => !v)}
+            title="Data sources & caveats"
+            aria-label="Data sources and caveats"
+            aria-expanded={infoOpen}
+            className={`rounded p-1 transition ${
+              infoOpen
+                ? 'bg-white/15 text-zinc-100'
+                : 'text-zinc-400 hover:bg-white/10 hover:text-zinc-100'
+            }`}
+          >
+            <Info className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {infoOpen && (
+          <div className="absolute top-full left-0 z-40 mt-2 max-h-[72vh] w-[390px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-white/10 bg-[#181b1f]/95 p-4 text-xs text-zinc-300 shadow-2xl backdrop-blur-md">
+            <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2">
+              <span className="font-mono-tech text-[11px] font-semibold tracking-wider text-zinc-100 uppercase">
+                Data Sources &amp; Caveats
+              </span>
+              <button
+                type="button"
+                onClick={() => setInfoOpen(false)}
+                aria-label="Close data info"
+                className="rounded p-1 text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 leading-relaxed">
+              <div>
+                <h2 className="mb-1 font-mono-tech text-[10px] tracking-wider text-zinc-400 uppercase">
+                  Data Sources
+                </h2>
+                <ul className="space-y-1.5 text-[11px] text-zinc-300">
+                  <li>
+                    <span className="font-medium text-amber-300">Oil &amp; Gas:</span>{' '}
+                    U.S. EIA International Energy Data (annual country liquids/gas
+                    production &amp; consumption) plus 44 reference basins and 48
+                    major energy ports/hubs.
+                  </li>
+                  <li>
+                    <span className="font-medium text-cyan-300">Maritime AIS:</span>{' '}
+                    Open Waters public AIS feed (oil &amp; LNG tankers, vessel
+                    types 80–89) overlaid with major oceanic crude &amp; LNG transit
+                    corridors.
+                  </li>
+                  <li>
+                    <span className="font-medium text-blue-300">News &amp; Events:</span>{' '}
+                    Public RSS feeds and GDELT DOC 2.0 geolocated offline via
+                    GeoNames.
+                  </li>
+                  <li>
+                    <span className="font-medium text-emerald-300">Weather, Water &amp; Fires:</span>{' '}
+                    NOAA NWS severe alerts, NOAA NHC storms, Open-Meteo hub
+                    conditions, USGS/PEGELONLINE river gauges, and NASA FIRMS
+                    thermal anomalies.
+                  </li>
+                </ul>
+              </div>
+
+              <div className="border-t border-white/10 pt-2.5">
+                <h2 className="mb-1 font-mono-tech text-[10px] tracking-wider text-zinc-400 uppercase">
+                  Caveats &amp; Coverage Notes
+                </h2>
+                <ul className="space-y-1.5 text-[11px] text-zinc-400">
+                  <li>
+                    <span className="font-medium text-zinc-200">
+                      Why are few ships shown in the middle of the Atlantic or Pacific?
+                    </span>{' '}
+                    Free AIS feeds rely on <span className="text-zinc-200">terrestrial shore-based VHF antennas</span>,
+                    which only reach ~40–60 nm from coastlines, islands (e.g., Azores,
+                    Cape Verde, Hawaii), and navigable rivers (such as Argentina’s
+                    Paraná River). Live open-ocean tracking requires commercial
+                    Satellite AIS, so dashed cyan/amber arcs illustrate primary
+                    trans-oceanic crude &amp; LNG routes instead.
+                  </li>
+                  <li>
+                    <span className="font-medium text-zinc-200">Update Cadence:</span>{' '}
+                    News, weather, and fire snapshots refresh ~every 30 minutes; AIS
+                    tanker positions refresh in staggered global chunks every ~2 hours
+                    to respect free API limits.
+                  </li>
+                  <li>
+                    <span className="font-medium text-zinc-200">Port Throughput:</span>{' '}
+                    Daily barrel/LNG volumes and tanker call counts on port markers
+                    are approximate industry reference ranges, not live port-authority
+                    manifests.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Minimalist search & category filter */}
