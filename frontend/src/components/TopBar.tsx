@@ -165,6 +165,20 @@ export function TopBar({
                     corridors and estimated daily transit volumes instead.
                   </li>
                   <li>
+                    <span className="font-medium text-zinc-200">
+                      Regional AIS Dark Spots (Red Sea, West Africa, Black Sea, Persian Gulf):
+                    </span>{' '}
+                    Free terrestrial networks have very few volunteer shore
+                    receivers along the <span className="text-zinc-200">Red Sea</span>,{' '}
+                    <span className="text-zinc-200">West/Central Africa</span>, and
+                    parts of the <span className="text-zinc-200">Black Sea</span>. In
+                    addition, vessels transiting the Red Sea / Bab el-Mandeb
+                    (security risks &amp; Cape diversions), Black Sea (GPS
+                    jamming), or sanctioned trades frequently switch off AIS
+                    transponders (“going dark”), leaving busy energy waterways
+                    looking artificially quiet.
+                  </li>
+                  <li>
                     <span className="font-medium text-zinc-200">Update Cadence:</span>{' '}
                     News, weather, and fire snapshots refresh ~every 30 minutes; AIS
                     tanker positions refresh in staggered global chunks every ~2 hours
