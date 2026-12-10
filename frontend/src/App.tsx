@@ -553,7 +553,7 @@ export function App() {
             loading: true,
             completedBoxes: maritimeLayer ? 473 : 0,
             totalBoxes: 473,
-            currentCorridor: 'Initializing crudeflowlines.com…',
+            currentCorridor: 'Initializing crudeflowlines.energy…',
             shipsLoaded: maritimeLayer?.events.length ?? 0,
             rateLimited: false,
             errorMessage: null,

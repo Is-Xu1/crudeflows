@@ -47,7 +47,7 @@ export function TopBar({
         <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#181b1f]/85 px-3.5 py-2 shadow-lg backdrop-blur-md">
           <span className="h-2 w-2 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.75)]" />
           <h1 className="text-xs font-semibold tracking-[0.12em] text-zinc-100">
-            crudeflowlines.com
+            crudeflowlines.energy
           </h1>
           <span className="h-3.5 w-px bg-white/10" />
           <span className="font-mono-tech text-[11px] text-zinc-400">
