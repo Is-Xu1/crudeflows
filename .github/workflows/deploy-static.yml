@@ -2,15 +2,15 @@ name: Refresh Snapshots & Deploy to Netlify
 
 on:
   schedule:
-    # Refresh news, weather, FIRMS every 30 min; Maritime AIS automatically refreshes when 2h cache expires
-    - cron: '*/30 * * * *'
+    # Run off-peak (:17 and :47) to avoid GitHub's :00/:30 cron queue drops
+    - cron: '17,47 * * * *'
   push:
     branches: [main]
   workflow_dispatch:
 
 concurrency:
   group: deploy-crudeflowlines
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
