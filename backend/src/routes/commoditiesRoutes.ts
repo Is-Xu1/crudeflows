@@ -168,16 +168,6 @@ function chunkBoxes<T>(items: T[], chunkCount: number): T[][] {
 }
 
 function loadGlobalRouteBoxes(): Array<{ name: string; bbox: string }> {
-  const seenBbox = new Set<string>();
-  const combined: Array<{ name: string; bbox: string }> = [];
-
-  for (const box of SHIPPING_ROUTE_BOXES) {
-    if (!seenBbox.has(box.bbox)) {
-      seenBbox.add(box.bbox);
-      combined.push(box);
-    }
-  }
-
   const tilesPath = path.join(
     path.dirname(config.sqlitePath),
     'global-ocean-tiles.json',
@@ -188,18 +178,15 @@ function loadGlobalRouteBoxes(): Array<{ name: string; bbox: string }> {
         name: string;
         bbox: string;
       }>;
-      for (const t of tiles) {
-        if (!seenBbox.has(t.bbox)) {
-          seenBbox.add(t.bbox);
-          combined.push(t);
-        }
+      if (Array.isArray(tiles) && tiles.length > 0) {
+        return tiles;
       }
     } catch {
       // Fallback to priority boxes only
     }
   }
 
-  return combined;
+  return SHIPPING_ROUTE_BOXES;
 }
 
 export async function registerCommoditiesRoutes(

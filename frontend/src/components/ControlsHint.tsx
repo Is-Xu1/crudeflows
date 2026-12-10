@@ -103,9 +103,9 @@ export function ControlsHint({
             </div>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex w-full flex-col gap-1">
             <div
-              className="h-2 w-64 rounded-full border border-white/10"
+              className="h-2 w-full rounded-full border border-white/10"
               style={{
                 background: `linear-gradient(to right, ${(oilGasMetricMode === 'discrepancy' ? DISCREPANCY_RAMP_STOPS : CHOROPLETH_RAMP_STOPS).join(', ')})`,
               }}
@@ -114,9 +114,9 @@ export function ControlsHint({
               <>
                 <div className="flex justify-between font-mono-tech text-[9px] text-zinc-500">
                   <span className="text-sky-400">-10+</span>
-                  <span>-1.5</span>
+                  <span>-1.4</span>
                   <span>0</span>
-                  <span>+1.5</span>
+                  <span>+1.4</span>
                   <span className="text-amber-400">+10+ mb/d</span>
                 </div>
                 <div className="flex justify-between font-mono-tech text-[8.5px] text-zinc-500">
@@ -130,7 +130,7 @@ export function ControlsHint({
                 <span>0.4</span>
                 <span>1.8</span>
                 <span>6.5</span>
-                <span>18+ mb/d</span>
+                <span>22+ mb/d</span>
               </div>
             )}
           </div>
