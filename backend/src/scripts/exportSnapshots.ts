@@ -96,21 +96,38 @@ async function main(): Promise<void> {
       totalBoxes?: number;
     };
 
-    if (!initData.loading) {
+    const statusInitRes = await app.inject({
+      method: 'GET',
+      url: '/api/layers/maritime-events/status?knownCount=0',
+    });
+    const statusInit = statusInitRes.json() as {
+      loading: boolean;
+      completedBoxes: number;
+      totalBoxes: number;
+      fetchedAt: string | null;
+      events?: unknown[];
+    };
+
+    if (!initData.loading && !statusInit.loading) {
       writeJson('maritime.json', {
         ...initData,
         cached: true,
         loading: false,
       });
     } else {
-      const deadline = Date.now() + 12 * 60 * 1000;
-      let latestEvents = initData.events ?? [];
-      let fetchedAt: string | null = initData.fetchedAt ?? null;
-      let completedBoxes = initData.corridorsQueried ?? 0;
-      let totalBoxes = initData.totalBoxes ?? 473;
+      console.log(
+        '[Snapshot] Maritime 2h cache expired or incomplete; waiting for staggered AIS sweep to finish...',
+      );
+      const deadline = Date.now() + 14 * 60 * 1000;
+      let latestEvents = statusInit.events ?? initData.events ?? [];
+      let fetchedAt: string | null =
+        statusInit.fetchedAt ?? initData.fetchedAt ?? null;
+      let completedBoxes =
+        statusInit.completedBoxes || initData.corridorsQueried || 0;
+      let totalBoxes = statusInit.totalBoxes || initData.totalBoxes || 450;
 
       while (Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 2500));
+        await new Promise((r) => setTimeout(r, 4000));
         const stRes = await app.inject({
           method: 'GET',
           url: '/api/layers/maritime-events/status?knownCount=0',

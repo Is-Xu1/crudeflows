@@ -20,7 +20,9 @@ let staticNewsCache: NewsFeedResponse | null = null;
 async function loadStaticNews(forceBust = false): Promise<NewsFeedResponse> {
   if (staticNewsCache && !forceBust) return staticNewsCache;
   const suffix = forceBust ? `?t=${Date.now()}` : '';
-  const response = await fetch(`/data/news.json${suffix}`);
+  const response = await fetch(`/data/news.json${suffix}`, {
+    cache: 'no-cache',
+  });
   if (!response.ok) {
     throw new Error(`Failed to fetch static news snapshot (${response.status})`);
   }
@@ -168,7 +170,7 @@ export async function fetchWeatherLayer(): Promise<WeatherLayerResponse> {
   const url = STATIC_MODE
     ? '/data/weather.json'
     : `${API_BASE}/api/layers/weather-alerts`;
-  const response = await fetch(url);
+  const response = await fetch(url, STATIC_MODE ? { cache: 'no-cache' } : undefined);
   if (!response.ok) {
     throw new Error(`Failed to load weather layer (${response.status})`);
   }
@@ -179,7 +181,7 @@ export async function fetchFirmsLayer(): Promise<FirmsLayerResponse> {
   const url = STATIC_MODE
     ? '/data/firms.json'
     : `${API_BASE}/api/layers/firms-fires`;
-  const response = await fetch(url);
+  const response = await fetch(url, STATIC_MODE ? { cache: 'no-cache' } : undefined);
   if (!response.ok) {
     throw new Error(`Failed to load FIRMS layer (${response.status})`);
   }
@@ -188,7 +190,7 @@ export async function fetchFirmsLayer(): Promise<FirmsLayerResponse> {
 
 export async function fetchMaritimeLayer(): Promise<MaritimeLayerResponse> {
   if (STATIC_MODE) {
-    const response = await fetch('/data/maritime.json');
+    const response = await fetch('/data/maritime.json', { cache: 'no-cache' });
     if (!response.ok) {
       throw new Error(`Failed to load maritime snapshot (${response.status})`);
     }
@@ -232,7 +234,7 @@ export async function fetchOilGasLayer(): Promise<OilGasLayerResponse> {
   const url = STATIC_MODE
     ? '/data/oil-gas.json'
     : `${API_BASE}/api/layers/oil-gas`;
-  const response = await fetch(url);
+  const response = await fetch(url, STATIC_MODE ? { cache: 'no-cache' } : undefined);
   if (!response.ok) {
     throw new Error(`Failed to load Oil & Gas layer (${response.status})`);
   }
