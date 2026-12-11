@@ -140,6 +140,23 @@ export function App() {
     };
   }, [searchQuery, selectedCategory, reloadTick]);
 
+  // Automatically poll for updated news snapshots every 5 minutes without requiring a browser refresh
+  useEffect(() => {
+    const refreshSilently = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (import.meta.env.VITE_STATIC_MODE === 'true') {
+        triggerFeedRefresh()
+          .catch(() => {})
+          .finally(() => setReloadTick((t) => t + 1));
+      } else {
+        setReloadTick((t) => t + 1);
+      }
+    };
+
+    const intervalId = window.setInterval(refreshSilently, 5 * 60 * 1000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
   // Lazy-load weather overlay when toggled on
   useEffect(() => {
     if (!showWeatherLayer || weatherLayer) return;
